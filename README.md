@@ -81,9 +81,9 @@ make clean-serve
 
 will both start the server after first removing the JupyterLite cache.
 
-### Changes in Mathics3-notebook-frontends
+### Changes in Mathics3-Frontend-notebooks
 
-You'll need to update the submodule here. One way is just to issue git command like `git pull` inside the `Mathics3-notebook-frontends` directory.
+You'll need to update the submodule here. One way is just to issue git command like `git pull` inside the `Mathics3-Frontend-notebooks` directory.
 
 
 ## Further Information and Updates
