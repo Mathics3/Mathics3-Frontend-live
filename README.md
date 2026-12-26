@@ -63,6 +63,14 @@ Install your local development package again:
 pip install -r requirements.txt
 ```
 
+If you want development versions of Mathics3 (scanner, mathics-core), you can install that here as well.
+
+For example:
+
+```
+python -m build --wheel *Mathics3-scanner-root-dir*
+```
+
 Once the virtual environment has been set up with the packages installed, to run the server:
 
 ```console

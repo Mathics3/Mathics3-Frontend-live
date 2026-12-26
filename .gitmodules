@@ -1,3 +1,4 @@
 [submodule "Mathics3-Frontend-notebooks"]
 	path = Mathics3-Frontend-notebooks
 	url = https://github.com/Mathics3/Mathics3-Frontend-notebooks.git
+	branch = revise-for-3.15-etc
