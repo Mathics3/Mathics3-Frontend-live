@@ -6,7 +6,7 @@ NOTEBOOK_VERSION ?= 1.0.1.dev0
 PYTHON ?= python
 HTTP_PORT ?= 8000
 
-NOTEBOOK_WHEEL=pypi/Mathics3_notebook_frontends-$(NOTEBOOK_VERSION)-py3-none-any.whl
+NOTEBOOK_WHEEL=pypi/Mathics3-Frontend_notebooks-$(NOTEBOOK_VERSION)-py3-none-any.whl
 #: Build everything
 all: clean $(NOTEBOOK_WHEEL)
 	jupyter lite build --contents content --output-dir dist
@@ -25,8 +25,8 @@ clean:
 
 #: Make Build everything
 $(NOTEBOOK_WHEEL):
-	cd Mathics3-notebook-frontends && python3 -m build
-	cp -f Mathics3-notebook-frontends/dist/[Mm]athics3_notebook_frontends-${NOTEBOOK_VERSION}-py3-none-any.whl $@
+	cd Mathics3-Frontend-notebooks && python3 -m build
+	cp -f Mathics3-Frontend-notebooks/dist/[Mm]athics3_notebook_frontends-${NOTEBOOK_VERSION}-py3-none-any.whl $@
 
 #: Start a HTTP webserver running Mathics3-live
 runserver serve: all

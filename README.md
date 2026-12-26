@@ -23,7 +23,7 @@ sudo apt install libarchive-dev
 After cloning, Mathics3-notebook-frontends needs to be added as a git submodule. To do this:
 
 ```console
-git submodule --init --recursive
+git submodule update --init --recursive
 ```
 
 If submodule change and you want to update what's here, you may need to run more `git submodule` commands.
