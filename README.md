@@ -68,7 +68,8 @@ If you want development versions of Mathics3 (scanner, mathics-core), you can in
 For example:
 
 ```
-python -m build --wheel *Mathics3-scanner-root-dir*
+cd *package-in-development-branch
+python -m build --wheel .
 ```
 
 Once the virtual environment has been set up with the packages installed, to run the server:
