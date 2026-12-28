@@ -18,19 +18,6 @@ sudo apt install libarchive-dev
 ## Installing and running locally
 
 
-###  Install Mathics3-Frontend-notebooks submodule
-
-After cloning, Mathics3-Frontend-notebooks needs to be added as a git submodule. To do this:
-
-```console
-git submodule update --init --recursive
-```
-
-If submodule change and you want to update what's here, you may need to run more `git submodule` commands.
-
-Consult git docs for operating procudures when working with git submodules.
-
-
 ### Install in a virtual Python environment
 
 To install this code in a virtual Python environment:
