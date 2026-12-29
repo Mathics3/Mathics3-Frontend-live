@@ -13,6 +13,7 @@ old_python=$(which python)
 
 set -euo pipefail
 
+set -xv
 # This is the GitHub repo URLs to pull from and then build.
 repos=(
   "https://github.com/Mathics3/Mathics3-scanner.git"
@@ -28,7 +29,7 @@ root_dir=$(pwd)
 pypi_dir="${root_dir}/pypi"
 devel_dir=${root_dir}/git-devel
 
-typeset -i REINITIALIZE_VIRTUAL_ENV=0
+typeset -i REINITIALIZE_VIRTUAL_ENV=1
 
 if ((REINITIALIZE_VIRTUAL_ENV)); then
     if [[ -d .venv ]]; then
@@ -39,6 +40,10 @@ if ((REINITIALIZE_VIRTUAL_ENV)); then
     pip install -U pip libarchive-c
     pip install -r requirements.txt
 fi
+
+
+# This is a hack
+pip install Mathics3-Scanner
 
 if [[ ! -d ${devel_dir} ]]; then
     mkdir $devel_dir
@@ -68,7 +73,6 @@ for spec in "${repos[@]}"; do
 
   cd "$repo_dir"
   ${MAKE}
-  pip install -e .[full] --no-build-isolation
   python3 -m build --wheel
 
   shopt -s nullglob
