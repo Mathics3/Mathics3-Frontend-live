@@ -1,17 +1,26 @@
 #!/usr/bin/env bash
-# Check out main branch and dependent development main branches
+# Built by checking out development branches
+
+: "${MAKE:=make}"
+
 script_dir=${BASH_SOURCE[0]}
 if [[ $0 != $script_dir ]] ; then
     echo "This script should not be *sourced* but run via bash"
     exit 1
 fi
 
+old_python=$(which python)
+
 set -euo pipefail
 
+# This is the GitHub repo URLs to pull from and then build.
 repos=(
   "https://github.com/Mathics3/Mathics3-scanner.git"
   "https://github.com/Mathics3/mathics-core.git"
   "https://github.com/Mathics3/Mathics3-Frontend-notebooks.git@revise-for-3.15-etc"
+  # "https://github.com/Mathics3/Mathics3-Module-Base"
+  # "https://github.com/Mathics3/Mathics3-Module-networkx"
+  # "https://github.com/Mathics3/Mathics3-Module-nltk"
 )
 
 cd $(dirname ${BASH_SOURCE[0]})/..
@@ -27,7 +36,7 @@ if ((REINITIALIZE_VIRTUAL_ENV)); then
     fi
     python3 -m venv .venv
     source .venv/bin/activate
-    pip install -U pip
+    pip install -U pip libarchive-c
     pip install -r requirements.txt
 fi
 
@@ -58,8 +67,8 @@ for spec in "${repos[@]}"; do
   fi
 
   cd "$repo_dir"
-  make
-  pip install -e .[full]
+  ${MAKE}
+  pip install -e .[full] --no-build-isolation
   python3 -m build --wheel
 
   shopt -s nullglob
@@ -67,11 +76,18 @@ for spec in "${repos[@]}"; do
   shopt -u nullglob
 
   if ((${#wheels[@]} == 0)); then
-    echo "No wheel found in $root_dir/$repo_dir/dist" >&2
+    echo "No wheel found in $repo_dir/dist" >&2
     exit 1
   fi
 
-  cp -f "${wheels[@]}" "$pypi_dir/"
+  cp -fv "${wheels[@]}" "$pypi_dir/"
 done
 
-echo "Remember to run source .venv/bin/activate"
+# Finish up
+cd $root_dir
+jupyter lite build --contents content --output-dir dist
+cp -f index.html dist/index.html
+
+if [[ $old_python != $(which python) ]]; then
+    echo "Remember to run source .venv/bin/activate"
+fi

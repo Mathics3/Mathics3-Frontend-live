@@ -12,7 +12,7 @@ JupyterLite is being tested against modern web browsers:
 On Ubuntu, install `libarchive-dev`
 
 ```console
-sudo apt install libarchive-dev
+sudo apt install libarchive-dev tesseract-ocr
 ```
 
 ## Installing and running locally
@@ -33,7 +33,7 @@ pyenv local 3.14 # or whatever Python you use
 pip install -r requirements.txt
 ```
 
-Like initializing Git submodules, setting up the Python environment needs to be done _per Python release installation_.
+Setting up the Python environment needs to be done _per Python release installation_.
 
 **Note**: If you want to upgrade to a newer version of Python...
 
@@ -50,14 +50,29 @@ Install your local development package again:
 pip install -r requirements.txt
 ```
 
-If you want development versions of Mathics3 (scanner, mathics-core), you can install that here as well.
+### Installing using development versions for programs in Mathics3
 
-For example:
+The time between releases is often great and the API has been changing quite a bit. So often, I've wanted to install from the development versions on GitHumb
+
+
+Here,i nstall using the `admin-tools/built-from-dev.sh` script.
+Look at that and see what development packages you want.
+
+Adjust the lines
 
 ```
-cd *package-in-development-branch
-python -m build --wheel .
+repos=(
+  "https://github.com/Mathics3/Mathics3-scanner.git"
+  "https://github.com/Mathics3/mathics-core.git"
+  "https://github.com/Mathics3/Mathics3-Frontend-notebooks.git@revise-for-3.15-etc"
+  "https://github.com/Mathics3/Mathics3-Module-Base"
+  "https://github.com/Mathics3/Mathics3-Module-networkx"
+  "https://github.com/Mathics3/Mathics3-Module-nltk"
+)
 ```
+
+
+### Running once the pyiodide Mathics3 kernel has been built
 
 Once the virtual environment has been set up with the packages installed, to run the server:
 

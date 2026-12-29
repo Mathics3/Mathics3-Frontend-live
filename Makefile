@@ -1,40 +1,36 @@
-.PHONY: all clean clean-serve serve runserver
+.PHONY: all clean clean-serve distclean register-kernel serve runserver
 
 # NOTEBOOK_VERSION Mathics3-Frontend-notebooks version. The wheel name has this number in it.
-NOTEBOOK_VERSION ?= 1.0.2.dev0
-WHEEL_NAME=mathics3_frontend_notebooks-$(NOTEBOOK_VERSION)-py3-none-any.whl
-NOTEBOOK_WHEEL=pypi/$(WHEEL_NAME)
-WHEELS=mathics3-10.0.2.dev0-py3-none-any.whl mathics3_frontend_notebooks-1.0.2.dev0-py3-none-any.whl mathics3_module_base-10.0.0.dev0-py3-none-any.whl mathics3_module_networkx-10.0.0-py3-none-any.whl mathics3_module_nltk-10.0.0-py3-none-any.whl mathics3_scanner-10.0.1-py3-none-any.whl
 
 PYTHON ?= python3
 HTTP_PORT ?= 8000
 
 
-#: Build everything
-# all: clean $(NOTEBOOK_WHEEL)
-# 	jupyter lite build --contents content --output-dir dist
-# 	cp -f index.html dist/index.html
-all: clean
+#: Reinstall all pyodide modules from development sources
+all:
+	bash ./admin-tools/build-dev.sh
+
+dist/jupyter-lite.json:
 	jupyter lite build --contents content --output-dir dist
-	cp -f index.html dist/index.html
+
+dist/index.html: dist index.html
+	cp -fv index.html dist/index.html
 
 register-kernel:
 	$(PYTHON3) ./install-kernel.py
 
-#: Remove Jupyter Cache file
+#: Remove Jupyter Cache files
 clean:
 	jupyter lite doithtmlclean
 	rm -fr _output || true
 	rm .jupyterlite.doit.db || true;
 
+distclean: clean
+	rm -fr dist git-devel || true
 
-#: Make Build everything
-$(NOTEBOOK_WHEEL):
-	cd Mathics3-Frontend-notebooks && python3 -m build
-	cp -f Mathics3-Frontend-notebooks/dist/$(WHEEL_NAME) $@
 
 #: Start a HTTP webserver running Mathics3-live
-runserver serve: all
+runserver serve: dist/jupyter-lite.json dist/index.html
 	cd dist && python3 -m http.server $(HTTP_PORT)
 
 #: Clean Jupyter cache and start a HTTP webserver running Mathics3-live

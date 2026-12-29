@@ -144,7 +144,7 @@
       }
 
       document.addEventListener('DOMContentLoaded', function() {
-        var iframe_src = "./repl/index.html?toolbar=1&kernel=python&code=%25pip%20install%20Mathics3%20Mathics3-Frontend-notebooks%0A%25load_ext%20mathics3_kernel.frontend.jupyter";
+        var iframe_src = "./repl/index.html?toolbar=1&kernel=python&code=%25pip%20install%20Mathics3-scanner%20Mathics3%20Mathics3-Frontend-notebooks%0A%25load_ext%20mathics3_kernel.frontend.jupyter";
         var statements = getURLParameter('evaluate');
         if (statements) {
           codes = statementsToCodes(statements);
@@ -338,7 +338,7 @@
             <h3>About this page</h3>
             <p>Mathics3 Live shell allows you to use Mathics3 in the browser without the need to install anything on your computer.</p>
             <p>The following commands are executed by default:</p>
-            <pre>[1]: %pip install Mathics3 Mathics3-Frontend-notebooks
+            <pre>[1]: %pip install Mathics3-scanner Mathics3 Mathics3-Frontend-notebooks
 	      %load_ext mathics3_kernel.frontend.jupyter</pre>
 	    <p>
 	      It can take up to 60 seconds before the shell code and libraries load completely and become available for using interactively. When the <code>[*]</code>
