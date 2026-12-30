@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <title>Mathics3 Live Shell</title>
+    <style>
+      :root {
+        --primary-color: #16599c;
+        --primary-light: #2171c7;
+        --text-color: #333;
+        --bg-color: #f5f7fa;
+        --card-bg: #ffffff;
+      }
+
+      .container,
+      .sidebar_card,
+      .row,
+      #content,
+      aside {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        line-height: 1.6;
+        color: var(--text-color);
+        background-color: var(--bg-color);
+        margin: 0;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      header {
+        background-color: var(--primary-color);
+        padding: 1rem 0;
+        margin-bottom: 2rem;
+      }
+
+      header h1 a {
+        color: white;
+        text-decoration: none;
+        font-size: 1.8rem;
+      }
+
+      header h1 a:hover {
+        color: #e0e0e0;
+      }
+
+      .row {
+        display: flex;
+        align-items: flex-start;
+        gap: 2rem;
+        margin-bottom: 2rem;
+      }
+
+      #content {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      aside {
+        flex: 0 0 280px;
+        min-width: 240px;
+      }
+
+      h1, h2, h3 {
+        color: var(--primary-color);
+        margin-top: 0;
+        margin-bottom: 0.75rem;
+      }
+
+      .sidebar_card {
+        background: var(--card-bg);
+        border-radius: 8px;
+        padding: 1rem 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      .sidebar_card ul {
+        margin: 0;
+        padding-left: 1.25rem;
+      }
+
+      .sidebar_card li + li {
+        margin-top: 0.4rem;
+      }
+
+      iframe {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+      }
+
+      pre {
+        background: #f1f1f1;
+        padding: 1rem;
+        border-radius: 4px;
+        overflow-x: auto;
+        margin: 1rem 0;
+      }
+
+      a {
+        color: var(--primary-color);
+        text-decoration: none;
+      }
+
+      a:hover {
+        color: var(--primary-light);
+        text-decoration: underline;
+      }
+
+      footer {
+        border-top: 1px solid #ddd;
+        padding: 2rem 0;
+        text-align: center;
+        color: #666;
+      }
+
+      footer p {
+        margin-bottom: 0.5rem;
+      }
+
+      @media (max-width: 768px) {
+        .row {
+          flex-direction: column;
+        }
+
+        aside {
+          flex: none;
+          width: 100%;
+          min-width: 0;
+        }
+      }
+    </style>
+    <script>
+      function getURLParameter(name) {
+        return decodeURIComponent((new RegExp('[?|&]' + name + '=' + '([^&;]+?)(&|#|;|$)').exec(location.search) || [, ''])[1].replace(/\+/g, '%20')) || null;
+      }
+
+      function statementsToCodes(statements) {
+        var parts = statements
+          .replace(/\r\n/g, '\n')
+          .replace(/\r/g, '\n')
+          .split(/#--[^\n]*/);
+        var codes = [];
+        for (const idx in parts) {
+          const statement = parts[idx].trim();
+          if (statement) {
+            codes.push(statement);
+          }
+        }
+        return codes;
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        var iframe_src = './repl/index.html?toolbar=1&kernel=python&code=%25pip%20install%20Mathics3-scanner%20Mathics3%20Mathics3-Frontend-notebooks%0A%25load_ext%20mathics3_kernel.frontend.jupyter';
+        var statements = getURLParameter('evaluate');
+        if (statements) {
+          const codes = statementsToCodes(statements);
+          for (const idx in codes) {
+            iframe_src += '&code=' + encodeURIComponent(codes[idx]);
+          }
+        }
+        document.getElementById('live-iframe').src = iframe_src;
+      });
+    </script>
+
+    <!--
+      # jupyter-config-data
+
+      The JSON in `jupyter-lite.json` is the last that will be loaded by most
+      child `index.html` pages, and every field can be overridden.
+
+      See the recognized schema as described in the documentation:
+      - https://jupyterlite.rtfd.io/en/latest/reference/schema.html
+    -->
+    <script id="jupyter-config-data" type="application/json" data-jupyter-lite-root=".">
+      {}
+    </script>
+  </head>
+  <body>
+    <header style="display: flex; align-items: center; justify-content: flex-start; width: 100%; padding: 20px 0;">
+      <!-- Heptatom Logo -->
+      <a
+        href="https://mathics.org"
+        target="_blank"
+        rel="noopener noreferrer"
+        style="text-decoration: none; display: inline-block; line-height: 0; padding-left: 30px; padding-right: 30px;"
+      >
+        <svg width="10mm" height="10mm" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+          <rect width="100%" height="100%" fill="white" />
+          <defs>
+            <radialGradient id="h_grad" cx="1729.18" cy="521.34" r="12.19" gradientTransform="matrix(10.49,0,0,10.49,-17867,-4878)" gradientUnits="userSpaceOnUse">
+              <stop offset="0" style="stop-color:#000000;stop-opacity:0.6" />
+              <stop offset="1" style="stop-color:#1e1e1e;stop-opacity:1" />
+            </radialGradient>
+          </defs>
+          <g transform="translate(-155.16,-466.04)">
+            <path style="fill:none; stroke:url(#h_grad); stroke-width:10.5;" d="m 282.6,636.1 c -374.6,0 266.1,-308.5 32.6,-15.5 C 81.6,913.5 239.6,220.0 322.9,585.4 406.3,950.7 -37.0,394.8 300.4,557.4 637.9,720.0 -72.6,720.3 264.8,557.8 602.3,395.2 159.2,950.0 242.6,584.7 325.9,219.4 485.1,549.3 251.5,256.3 -233.5,-36.6 405.6,270.7 31.0,270.7 Z M 164.6,557.4 c 14.0,-43.1 73.0,-86.1 118.5,-86.1 45.4,0 104.4,42.9 118.5,86.1 14.0,43.1 -8.5,112.6 -45.2,139.3 -36.7,26.6 -109.7,26.6 -146.4,0 -36.7,-26.6 -59.2,-96.1 -45.2,-139.3 z" />
+          </g>
+        </svg>
+      </a>
+
+      <!-- Mathics3 Logo -->
+      <a href="https://mathics.org" target="_blank" rel="noopener noreferrer" style="text-decoration: none; display: inline-block; line-height: 0; vertical-align: middle;">
+        <svg
+          width="41.346001mm"
+          height="14.768923mm"
+          viewBox="0 0 41.346001 14.768923"
+          version="1.1"
+          id="svg20493"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs id="defs20490">
+            <linearGradient id="linearGradient20533">
+              <stop style="stop-color:#000000;stop-opacity:1;" offset="0" id="stop20529" />
+              <stop style="stop-color:#f4e3d7;stop-opacity:1" offset="1" id="stop20531" />
+            </linearGradient>
+            <linearGradient
+              id="linearGradient20535"
+              x1="11.727519"
+              y1="7.0216355"
+              x2="13.798133"
+              y2="-20.792307"
+              gradientUnits="userSpaceOnUse"
+              gradientTransform="matrix(0.85742597,0,0.10905561,1.1662814,0.35498423,-1.7059788)"
+            >
+              <stop style="stop-color:#000000;stop-opacity:1;" offset="0" />
+              <stop style="stop-color:#f4e3d7;stop-opacity:1" offset="1" />
+            </linearGradient>
+          </defs>
+          <g id="layer1" transform="translate(-1.1178945,-1.4609905)">
+            <text
+              xml:space="preserve"
+              style="font-size:10.5833px;font-family:'Times New Roman';stroke-width:0.264583"
+              x="1.1141716"
+              y="8.8093557"
+              id="text20499"
+            >
+              <tspan style="stroke-width:0.264583" x="1.1141716" y="8.8093557">Mathics3</tspan>
+            </text>
+            <text
+              xml:space="preserve"
+              style="font-size:9.08537px;font-family:'Times New Roman';fill:url(#linearGradient20535);fill-opacity:1;stroke-width:0.227133"
+              x="-3.6577182"
+              y="-12.643151"
+              id="text20513"
+              transform="matrix(1.1676865,0,-0.41230535,-0.85639427,0,0)"
+            >
+              <tspan style="fill:url(#linearGradient20535);fill-opacity:1;stroke-width:0.227133" x="-3.6577182" y="-12.643151">Mathics3</tspan>
+            </text>
+          </g>
+        </svg>
+      </a>
+    </header>
+
+    <div class="container">
+      <section class="row" id="main">
+        <div id="content">
+          <h1 style="margin-top: 0;">Mathics3 Live Shell (1.0.1.a4)</h1>
+          <iframe id="live-iframe" width="100%" height="500px"></iframe>
+        </div>
+        <aside id="sidebar">
+          <div id="examples" class="sidebar_card">
+            <h3>JupyterLab &amp; Examples</h3>
+            <ul>
+              <li><a href="./lab/">JupyterLab Notebook</a></li>
+              <li><a href="./lab/index.html?path=Mathics3-Live-Gallery.ipynb">Mathics3 Live Gallery</a></li>
+            </ul>
+          </div>
+          <div id="about" class="sidebar_card">
+            <h3><a href="./about.html">About this Page</a></h3>
+          </div>
+          <!-- <div id="info" class="sidebar_card"> -->
+          <!--   <h3><a href="./info.html">Build Info</a></h3> -->
+          <!-- </div> -->
+        </aside>
+      </section>
+      <footer>
+        <p>Copyright © 2025-2026 Mathics3 Development Team.</p>
+        <p>This page is open source. Fork <a href="https://github.com/Mathics3/Mathics3-Frontend-live">the project on GitHub</a> to edit it.</p>
+      </footer>
+    </div>
+  </body>
+</html>

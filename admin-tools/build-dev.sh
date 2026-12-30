@@ -90,7 +90,7 @@ done
 # Finish up
 cd $root_dir
 jupyter lite build --contents content --output-dir dist
-cp -f index.html dist/index.html
+cp -f static-html/*.html dist/
 
 if [[ $old_python != $(which python) ]]; then
     echo "Remember to run source .venv/bin/activate"

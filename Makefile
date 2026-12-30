@@ -7,14 +7,17 @@ HTTP_PORT ?= 8000
 
 
 #: Reinstall all pyodide modules from development sources
-all:
+all: dist/index.html dist/about.html
 	bash ./admin-tools/build-dev.sh
 
 dist/jupyter-lite.json:
 	jupyter lite build --contents content --output-dir dist
 
-dist/index.html: dist index.html
-	cp -fv index.html dist/index.html
+dist/about.html: dist static-html/about.html
+	cp -fv static-html/about.html dist/about.html
+
+dist/index.html: dist static-html/index.html
+	cp -fv static-html/index.html dist/index.html
 
 register-kernel:
 	$(PYTHON3) ./install-kernel.py
@@ -30,7 +33,7 @@ distclean: clean
 
 
 #: Start a HTTP webserver running Mathics3-live
-runserver serve: dist/jupyter-lite.json dist/index.html
+runserver serve: dist/jupyter-lite.json dist/index.html dist/about.html
 	cd dist && python3 -m http.server $(HTTP_PORT)
 
 #: Clean Jupyter cache and start a HTTP webserver running Mathics3-live
