@@ -18,7 +18,7 @@ set -xv
 repos=(
   "https://github.com/Mathics3/Mathics3-scanner.git"
   "https://github.com/Mathics3/mathics-core.git"
-  "https://github.com/Mathics3/Mathics3-Frontend-notebooks.git@revise-for-3.15-etc"
+  "https://github.com/Mathics3/Mathics3-Frontend-notebooks.git"
   # "https://github.com/Mathics3/Mathics3-Module-Base"
   # "https://github.com/Mathics3/Mathics3-Module-networkx"
   # "https://github.com/Mathics3/Mathics3-Module-nltk"
@@ -90,7 +90,7 @@ done
 # Finish up
 cd $root_dir
 jupyter lite build --contents content --output-dir dist
-cp -f static-html/*.{html,css} dist/
+${MAKE} static-files
 PYTHON=$(which python)
 ${PYTHON} admin-tools/generate-info-html.py
 

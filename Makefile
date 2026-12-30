@@ -1,4 +1,4 @@
-.PHONY: all clean clean-serve distclean register-kernel serve runserver
+.PHONY: all clean clean-serve distclean register-kernel serve runserver static-files
 
 # NOTEBOOK_VERSION: Mathics3-Frontend-notebooks version. The wheel name has this number in it.
 
@@ -8,14 +8,25 @@ STATIC_HTML := static-html/about.html static-html/index.html
 DIST_HTML   := $(patsubst static-html/%,dist/%,$(STATIC_HTML))
 STATIC_CSS  := static-html/header.css
 DIST_CSS    := $(patsubst static-html/%,dist/%,$(STATIC_CSS))
+NAV_index := shell
+NAV_about := about
+
 
 #: Reinstall all pyodide modules from development sources
 all: $(DIST_HTML) $(DIST_CSS) dist/info.html dist/jupyter-lite.json
 	bash ./admin-tools/build-dev.sh
 
-#: Static pattern rule: copy static HTML files into dist/
-$(DIST_HTML): dist/%.html: static-html/%.html | dist
-	cp -fv $< $@
+
+#: Ensure static HTML and CSS files are installed
+static-files: $(DIST_HTML) $(DIST_CSS)
+
+
+#: copy static HTML with the standard header and footer into dist/
+$(DIST_HTML): dist/%.html: static-html/%.html static-html/partials/header.html static-html/partials/footer.html | dist
+	$(PYTHON) ./admin-tools/inject-chrome.py \
+		--input $< \
+		--output $@ \
+		--active-nav $(NAV_$*)
 
 #: Static pattern rule: copy static CSS files into dist/
 $(DIST_CSS): dist/%.css: static-html/%.css | dist
