@@ -262,18 +262,6 @@ def render_html(info: dict[str, Any], title: str) -> str:
           </section>
 {wheels_section}
         </main>
-
-        <aside>
-          <div class="card">
-            <h2>Navigation</h2>
-            <ul>
-              <li><a href="./index.html">Live Shell</a></li>
-              <li><a href="./lab/">JupyterLab Notebook</a></li>
-              <li><a href="./lab/index.html?path=Mathics3-Live-Gallery.ipynb">Mathics3 Live Gallery</a></li>
-              <li><a href="./about.html">About</a></li>
-            </ul>
-          </div>
-        </aside>
       </div>
       <footer>
         <p>Copyright &copy; 2026 The Mathics3 Team.</p>
