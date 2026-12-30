@@ -7,7 +7,7 @@ HTTP_PORT ?= 8000
 
 
 #: Reinstall all pyodide modules from development sources
-all: dist/index.html dist/about.html
+all: dist/about.html dist/info.html dist/index.html
 	bash ./admin-tools/build-dev.sh
 
 dist/jupyter-lite.json:
@@ -18,6 +18,10 @@ dist/about.html: dist static-html/about.html
 
 dist/index.html: dist static-html/index.html
 	cp -fv static-html/index.html dist/index.html
+
+#: Create the Build Information page (build.html)
+dist/info.html:
+	$(PYTHON3) ./admin-tools/generate-info-html.py
 
 register-kernel:
 	$(PYTHON3) ./install-kernel.py

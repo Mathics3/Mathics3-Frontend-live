@@ -68,7 +68,7 @@ for spec in "${repos[@]}"; do
     fi
   else
       cd "$repo_dir"
-      git pull origin HEAD
+      git pull --rebase origin HEAD
   fi
 
   cd "$repo_dir"
@@ -91,7 +91,9 @@ done
 cd $root_dir
 jupyter lite build --contents content --output-dir dist
 cp -f static-html/*.html dist/
+PYTHON=$(which python)
+${PYTHON} admin-tools/generate-info-html.py
 
-if [[ $old_python != $(which python) ]]; then
+if [[ $old_python !=  ${PYTHON} ]]; then
     echo "Remember to run source .venv/bin/activate"
 fi
