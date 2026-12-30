@@ -46,11 +46,10 @@ python -m ipykernel install --user --name mathics3_env --display-name "Python 3.
 
 ### Building using development versions for programs in Mathics3
 
-The time between releases is often great and the API has been changing quite a bit. So often, I've wanted to install from the development versions on GitHumb
+The time between releases is often great, and the API has been changing quite a bit. So often, I've wanted to install from the development versions on GitHub.
 
 
-Here, install using the `admin-tools/build-dev.sh` script.
-Look at that and see what development packages you want.
+Here, install using the `admin-tools/build-dev.sh` script. Look at that and see what development packages you want.
 
 Adjust the lines
 
@@ -74,7 +73,7 @@ bash admin-tools/build-dev.sh
 
 ### Running once the pyiodide Mathics3 kernel has been built
 
-Once the virtual environment has been set up with the packages installed, to run the server:
+Once the virtual environment has been set up with the packages installed, run the server:
 
 ```console
 make serve
@@ -84,7 +83,7 @@ make serve
 
 ### Changes in this Mathics3-live
 
-If `index.html` is updated or possibly other changes, the JupyterLite cache, `.jupyterlite.doit.db` may need to be removed.
+If `index.html` is updated or there are other changes, the JupyterLite cache, `.jupyterlite.doit.db` may need to be removed.
 
 ```console
 make clean-serve
@@ -94,12 +93,12 @@ will both start the server after first removing the JupyterLite cache.
 
 ## How this code works
 
-[Mathics live](https://play.mathics3.org) are served by GitHub Pages, via a GitHub workflows deploy hook.
-The front-end code is in the repostiory Mathics3-Frontend-notebooks runs inside a jupyter-lite kernel. Underneath, the Mathics3 Python core and Mathics3 modules run in the browser translated via WebAssembly by pyodide.
+[Mathics live](https://play.mathics3.org) is served by GitHub Pages, via a GitHub workflows deploy hook.
+The front-end code in the repository Mathics3-Frontend-notebooks runs inside a JupyterLite kernel. Underneath, the Mathics3 Python core and Mathics3 modules run in the browser, translated via WebAssembly by Pyodide.
 
-The Jupyterlite kernel gets built in in `.jupyterlite.doit.db`. The `dist` directory contains all of web and javascript files used to serve web pages. Of particular note `web/pypi` contains custom Python wheels for Mathics3.
+The JupyterLite kernel gets built in `.jupyterlite.doit.db`. The `dist` directory contains all of the web and JavaScript files used to serve web pages. Of particular note, `web/pypi` contains custom Python wheels for Mathics3.
 
-The develop, I find it helpful to build the pyodide kernel extension, then run both this extension locally inside pyodide. Also helpful is to run in pyodide a jupyter console or a jupyter lab.
+To develop, I find it helpful to build the Pyodide kernel extension, then run this extension locally inside Pyodide. Also helpful is to run in Pyodide a Jupyter console or a JupyterLab notebook.
 
 
 ## Further Information and Updates
