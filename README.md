@@ -2,21 +2,23 @@
 
 ![screenshot](./screenshot.png)
 
+This is the code for that runs [Mathics3 live](https://play.mathics3.org).
+
 ## Requirements
 
 JupyterLite is being tested against modern web browsers:
 
 - Firefox 90+
 - Chromium 89+
+- Brave 1.101.68+
 
-On Ubuntu, install `libarchive-dev`
+## Installing and running locally
+
+On Ubuntu, install the following packages:
 
 ```console
 sudo apt install libarchive-dev tesseract-ocr
 ```
-
-## Installing and running locally
-
 
 ### Install in a virtual Python environment
 
@@ -42,20 +44,12 @@ Setting up the Python environment needs to be done _per Python release installat
 python -m ipykernel install --user --name mathics3_env --display-name "Python 3.xx (mathics3)"
 ```
 
-Change `3.xx` to the new Python version.
-
-Install your local development package again:
-
-```
-pip install -r requirements.txt
-```
-
-### Installing using development versions for programs in Mathics3
+### Building using development versions for programs in Mathics3
 
 The time between releases is often great and the API has been changing quite a bit. So often, I've wanted to install from the development versions on GitHumb
 
 
-Here,i nstall using the `admin-tools/built-from-dev.sh` script.
+Here, install using the `admin-tools/build-dev.sh` script.
 Look at that and see what development packages you want.
 
 Adjust the lines
@@ -69,6 +63,12 @@ repos=(
   "https://github.com/Mathics3/Mathics3-Module-networkx"
   "https://github.com/Mathics3/Mathics3-Module-nltk"
 )
+```
+
+Then run the code:
+
+```
+bash admin-tools/build-dev.sh
 ```
 
 
@@ -92,9 +92,14 @@ make clean-serve
 
 will both start the server after first removing the JupyterLite cache.
 
-### Changes in Mathics3-Frontend-notebooks
+## How this code works
 
-You'll need to update the submodule here. One way is just to issue git command like `git pull` inside the `Mathics3-Frontend-notebooks` directory.
+[Mathics live](https://play.mathics3.org) are served by GitHub Pages, via a GitHub workflows deploy hook.
+The front-end code is in the repostiory Mathics3-Frontend-notebooks runs inside a jupyter-lite kernel. Underneath, the Mathics3 Python core and Mathics3 modules run in the browser translated via WebAssembly by pyodide.
+
+The Jupyterlite kernel gets built in in `.jupyterlite.doit.db`. The `dist` directory contains all of web and javascript files used to serve web pages. Of particular note `web/pypi` contains custom Python wheels for Mathics3.
+
+The develop, I find it helpful to build the pyodide kernel extension, then run both this extension locally inside pyodide. Also helpful is to run in pyodide a jupyter console or a jupyter lab.
 
 
 ## Further Information and Updates
