@@ -6,13 +6,19 @@ PYTHON ?= python3
 HTTP_PORT ?= 8000
 STATIC_HTML := static-html/about.html static-html/index.html
 DIST_HTML   := $(patsubst static-html/%,dist/%,$(STATIC_HTML))
+STATIC_CSS  := static-html/header.css
+DIST_CSS    := $(patsubst static-html/%,dist/%,$(STATIC_CSS))
 
 #: Reinstall all pyodide modules from development sources
-all: $(DIST_HTML) dist/info.html dist/jupyter-lite.json
+all: $(DIST_HTML) $(DIST_CSS) dist/info.html dist/jupyter-lite.json
 	bash ./admin-tools/build-dev.sh
 
 #: Static pattern rule: copy static HTML files into dist/
 $(DIST_HTML): dist/%.html: static-html/%.html | dist
+	cp -fv $< $@
+
+#: Static pattern rule: copy static CSS files into dist/
+$(DIST_CSS): dist/%.css: static-html/%.css | dist
 	cp -fv $< $@
 
 dist:

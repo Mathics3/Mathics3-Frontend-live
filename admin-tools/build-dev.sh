@@ -29,7 +29,7 @@ root_dir=$(pwd)
 pypi_dir="${root_dir}/pypi"
 devel_dir=${root_dir}/git-devel
 
-typeset -i REINITIALIZE_VIRTUAL_ENV=1
+typeset -i REINITIALIZE_VIRTUAL_ENV=0
 
 if ((REINITIALIZE_VIRTUAL_ENV)); then
     if [[ -d .venv ]]; then
@@ -90,7 +90,7 @@ done
 # Finish up
 cd $root_dir
 jupyter lite build --contents content --output-dir dist
-cp -f static-html/*.html dist/
+cp -f static-html/*.{html,css} dist/
 PYTHON=$(which python)
 ${PYTHON} admin-tools/generate-info-html.py
 
