@@ -1,4 +1,4 @@
-# Mathics3 Live
+# Mathics3 Frontend Live
 
 ![screenshot](./screenshot.png)
 
@@ -82,7 +82,7 @@ make serve
 
 ## Making changes
 
-### Changes in this Mathics3-live
+### Changes in Mathics3-Frontend-live
 
 If `index.html` is updated or there are other changes, the JupyterLite cache, `.jupyterlite.doit.db`, may need to be removed.
 
