@@ -2,7 +2,7 @@
 
 ![screenshot](./screenshot.png)
 
-This is the code for that runs [Mathics3 live](https://play.mathics3.org).
+This is the code that runs [Mathics3 Live](https://play.mathics3.org).
 
 ## Requirements
 
@@ -23,13 +23,15 @@ sudo apt install libarchive-dev tesseract-ocr
 ### Install in a virtual Python environment
 
 To install this code in a virtual Python environment:
+
 ```console
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Alternatively, you can use pyenv:
+Alternatively, you can use `pyenv`:
+
 ```console
 pyenv local 3.14 # or whatever Python you use
 pip install -r requirements.txt
@@ -40,7 +42,8 @@ Setting up the Python environment needs to be done _per Python release installat
 **Note**: If you want to upgrade to a newer version of Python...
 
 (Re)Register this virtual environment as a Jupyter kernel:
-```
+
+```console
 python -m ipykernel install --user --name mathics3_env --display-name "Python 3.xx (mathics3)"
 ```
 
@@ -48,12 +51,11 @@ python -m ipykernel install --user --name mathics3_env --display-name "Python 3.
 
 The time between releases is often great, and the API has been changing quite a bit. So often, I've wanted to install from the development versions on GitHub.
 
-
 Here, install using the `admin-tools/build-dev.sh` script. Look at that and see what development packages you want.
 
-Adjust the lines
+Adjust the lines:
 
-```
+```bash
 repos=(
   "https://github.com/Mathics3/Mathics3-scanner.git"
   "https://github.com/Mathics3/mathics-core.git"
@@ -66,12 +68,11 @@ repos=(
 
 Then run the code:
 
-```
+```console
 bash admin-tools/build-dev.sh
 ```
 
-
-### Running once the pyiodide Mathics3 kernel has been built
+### Running once the Pyodide Mathics3 kernel has been built
 
 Once the virtual environment has been set up with the packages installed, run the server:
 
@@ -83,7 +84,7 @@ make serve
 
 ### Changes in this Mathics3-live
 
-If `index.html` is updated or there are other changes, the JupyterLite cache, `.jupyterlite.doit.db` may need to be removed.
+If `index.html` is updated or there are other changes, the JupyterLite cache, `.jupyterlite.doit.db`, may need to be removed.
 
 ```console
 make clean-serve
@@ -93,13 +94,11 @@ will both start the server after first removing the JupyterLite cache.
 
 ## How this code works
 
-[Mathics live](https://play.mathics3.org) is served by GitHub Pages, via a GitHub workflows deploy hook.
-The front-end code in the repository Mathics3-Frontend-notebooks runs inside a JupyterLite kernel. Underneath, the Mathics3 Python core and Mathics3 modules run in the browser, translated via WebAssembly by Pyodide.
+[Mathics3 Live](https://play.mathics3.org) is served by GitHub Pages via a GitHub Actions workflow [deploy hook](https://github.com/Mathics3/Mathics3-Frontend-live/blob/main/.github/workflows/deploy.yml). The front-end code in [Mathics3-Frontend-notebooks](https://github.com/Mathics3/Mathics3-Frontend-notebooks) runs inside a JupyterLite kernel. Underneath, the Mathics3 Python core ([`mathics-core`](https://github.com/Mathics3/mathics-core)) and Mathics3 modules run in the browser, translated via WebAssembly by [Pyodide](https://pyodide.org/).
 
-The JupyterLite kernel gets built in `.jupyterlite.doit.db`. The `dist` directory contains all of the web and JavaScript files used to serve web pages. Of particular note, `web/pypi` contains custom Python wheels for Mathics3.
+The JupyterLite build state is tracked in `.jupyterlite.doit.db`. The `dist` directory contains all of the web and JavaScript files used to serve web pages. Of particular note, `dist/pypi` (or `web/pypi` in source layouts) contains custom Python wheels for Mathics3.
 
-To develop, I find it helpful to build the Pyodide kernel extension, then run this extension locally inside Pyodide. Also helpful is to run in Pyodide a Jupyter console or a JupyterLab notebook.
-
+To develop, I find it helpful to build the Pyodide kernel extension, then run this extension locally inside Pyodide. Also helpful is running a Jupyter console or a [JupyterLab notebook](https://jupyterlite.readthedocs.io/en/stable/quickstart/index.html) (`./lab/` in a built site) inside Pyodide.
 
 ## Further Information and Updates
 

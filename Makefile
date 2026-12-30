@@ -1,44 +1,44 @@
 .PHONY: all clean clean-serve distclean register-kernel serve runserver
 
-# NOTEBOOK_VERSION Mathics3-Frontend-notebooks version. The wheel name has this number in it.
+# NOTEBOOK_VERSION: Mathics3-Frontend-notebooks version. The wheel name has this number in it.
 
 PYTHON ?= python3
 HTTP_PORT ?= 8000
-
+STATIC_HTML := static-html/about.html static-html/index.html
+DIST_HTML   := $(patsubst static-html/%,dist/%,$(STATIC_HTML))
 
 #: Reinstall all pyodide modules from development sources
-all: dist/about.html dist/info.html dist/index.html
+all: $(DIST_HTML) dist/info.html dist/jupyter-lite.json
 	bash ./admin-tools/build-dev.sh
 
-dist/jupyter-lite.json:
+#: Static pattern rule: copy static HTML files into dist/
+$(DIST_HTML): dist/%.html: static-html/%.html | dist
+	cp -fv $< $@
+
+dist:
+	mkdir -p $@
+
+dist/jupyter-lite.json: | dist
 	jupyter lite build --contents content --output-dir dist
 
-dist/about.html: dist static-html/about.html
-	cp -fv static-html/about.html dist/about.html
-
-dist/index.html: dist static-html/index.html
-	cp -fv static-html/index.html dist/index.html
-
-#: Create the Build Information page (build.html)
-dist/info.html:
-	$(PYTHON3) ./admin-tools/generate-info-html.py
+#: Create the Build Information page (dist/info.html)
+dist/info.html: | dist
+	$(PYTHON) ./admin-tools/generate-info-html.py
 
 register-kernel:
-	$(PYTHON3) ./install-kernel.py
+	$(PYTHON) ./install-kernel.py
 
 #: Remove Jupyter Cache files
 clean:
-	jupyter lite doithtmlclean
-	rm -fr _output || true
-	rm .jupyterlite.doit.db || true;
+	jupyter lite doit clean
+	rm -rf _output .jupyterlite.doit.db
 
 distclean: clean
-	rm -fr dist git-devel || true
-
+	rm -rf dist git-devel
 
 #: Start a HTTP webserver running Mathics3-live
-runserver serve: dist/jupyter-lite.json dist/index.html dist/about.html
-	cd dist && python3 -m http.server $(HTTP_PORT)
+runserver serve: all
+	$(PYTHON) -m http.server $(HTTP_PORT) --directory dist
 
-#: Clean Jupyter cache and start a HTTP webserver running Mathics3-live
-clean-serve: all serve
+#: Clean Jupyter cache and start an HTTP webserver running Mathics3-live
+clean-serve: clean serve
