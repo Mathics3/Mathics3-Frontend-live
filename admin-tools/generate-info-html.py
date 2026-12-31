@@ -277,8 +277,8 @@ def main() -> int:
     parser.add_argument(
         "--output",
         type=Path,
-        default=Path("dist/info.html"),
-        help="Output HTML path (default: dist/info.html)",
+        default=Path("pyodide-files/info.html"),
+        help="Output HTML path (default: pyodide-files/info.html)",
     )
     parser.add_argument(
         "--pypi-dir",

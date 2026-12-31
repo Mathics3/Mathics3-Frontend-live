@@ -96,7 +96,7 @@ will both start the server after first removing the JupyterLite cache.
 
 [Mathics3 Live](https://play.mathics3.org) is served by GitHub Pages via a GitHub Actions workflow [deploy hook](https://github.com/Mathics3/Mathics3-Frontend-live/blob/main/.github/workflows/deploy.yml). The front-end code in [Mathics3-Frontend-notebooks](https://github.com/Mathics3/Mathics3-Frontend-notebooks) runs inside a JupyterLite kernel. Underneath, the Mathics3 Python core ([`mathics-core`](https://github.com/Mathics3/mathics-core)) and Mathics3 modules run in the browser, translated via WebAssembly by [Pyodide](https://pyodide.org/).
 
-The JupyterLite build state is tracked in `.jupyterlite.doit.db`. The `dist` directory contains all of the web and JavaScript files used to serve web pages. Of particular note, `dist/pypi` (or `web/pypi` in source layouts) contains custom Python wheels for Mathics3.
+The JupyterLite build state is tracked in `.jupyterlite.doit.db`. The `pyodide-files` directory contains all of the web and JavaScript files used to serve web pages. Of particular note, `pyodide-files/pypi` (or `web/pypi` in source layouts) contains custom Python wheels for Mathics3.
 
 To develop, I find it helpful to build the Pyodide kernel extension, then run this extension locally inside Pyodide. Also helpful is running a Jupyter console or a [JupyterLab notebook](https://jupyterlite.readthedocs.io/en/stable/quickstart/index.html) (`./lab/` in a built site) inside Pyodide.
 

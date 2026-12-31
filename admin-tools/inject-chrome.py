@@ -22,7 +22,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
-    parser.add_argument("--partials-dir", type=Path, default=Path("static-html/partials"))
+    parser.add_argument("--partials-dir", type=Path, default=Path("static/partials"))
     parser.add_argument("--active-nav", default=None)
     args = parser.parse_args()
 

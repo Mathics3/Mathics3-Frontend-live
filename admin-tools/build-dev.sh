@@ -26,7 +26,7 @@ repos=(
 
 cd $(dirname ${BASH_SOURCE[0]})/..
 root_dir=$(pwd)
-dist_dir=${root_dir}/dist
+pyodide_dist_dir=${root_dir}/pyodide-files
 pypi_dir="${root_dir}/pypi"
 devel_dir=${root_dir}/git-devel
 
@@ -94,18 +94,23 @@ PYTHON=$(which python)
 
 # FIXME
 # The following two commands should not be unnecessary
-jupyter lite build --contents content --output-dir dist
+jupyter lite build --contents content --output-dir pyodide-files
+
+${MAKE} static-files
 
 ${PYTHON} admin-tools/generate-info-html.py
 
 ${PYTHON} ./admin-tools/inject-chrome.py \
-	--input static-html/index.html \
-	--output dist/index.html \
+	--input static/index.html \
+	--output pyodide-files/index.html \
 	--active-nav shell
 
-${MAKE} static-files
+${PYTHON} ./admin-tools/inject-chrome.py \
+	--input static/about.html \
+	--output pyodide-files/about.html \
+	--active-nav shell
 
-ls -l ${dist_dir}/*.{html,css}
+ls -l ${pyodide_dist_dir}/*.{html,css}
 
 if [[ $old_python !=  ${PYTHON} ]]; then
     echo "Remember to run source .venv/bin/activate"

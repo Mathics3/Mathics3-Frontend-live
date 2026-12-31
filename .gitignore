@@ -74,7 +74,7 @@ build/
 celerybeat-schedule
 coverage.xml
 develop-eggs/
-dist/
+pyodide-files/
 dmypy.json
 docs/_build/
 downloads/
