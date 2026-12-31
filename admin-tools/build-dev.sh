@@ -94,6 +94,8 @@ PYTHON=$(which python)
 
 jupyter lite build --contents content --output-dir pyodide-files
 
+${MAKE} clean-static-files
+
 ${MAKE} pyodide-static-files
 
 ls -l ${pyodide_dist_dir}/*.{html,css}
