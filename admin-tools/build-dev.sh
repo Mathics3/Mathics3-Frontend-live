@@ -90,19 +90,20 @@ done
 
 # Finish up
 cd $root_dir
-jupyter lite build --contents content --output-dir dist
 PYTHON=$(which python)
-${PYTHON} admin-tools/generate-info-html.py
-${MAKE} static-files
 
 # FIXME
 # The following two commands should not be unnecessary
+jupyter lite build --contents content --output-dir dist
+
+${PYTHON} admin-tools/generate-info-html.py
+
 ${PYTHON} ./admin-tools/inject-chrome.py \
 	--input static-html/index.html \
 	--output dist/index.html \
 	--active-nav shell
 
-jupyter lite build --contents content --output-dir dist
+${MAKE} static-files
 
 ls -l ${dist_dir}/*.{html,css}
 

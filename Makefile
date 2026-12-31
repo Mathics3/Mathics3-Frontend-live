@@ -17,9 +17,6 @@ all:
 	bash ./admin-tools/build-dev.sh
 	$(MAKE) static-files dist/jupyter-lite.json
 
-dist/jupyter-lite.json:
-	jupyter lite build --contents content --output-dir dist
-
 #: Ensure static HTML and CSS files are installed
 static-files: $(DIST_HTML) $(DIST_CSS)
 
@@ -38,6 +35,7 @@ $(DIST_CSS): dist/%.css: static-html/%.css | dist
 dist:
 	mkdir -p $@
 
+#: Create files used by pyiodide in running Mathics3 Live
 dist/jupyter-lite.json: | dist
 	jupyter lite build --contents content --output-dir dist
 
