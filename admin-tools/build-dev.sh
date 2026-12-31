@@ -92,23 +92,9 @@ done
 cd $root_dir
 PYTHON=$(which python)
 
-# FIXME
-# The following two commands should not be unnecessary
 jupyter lite build --contents content --output-dir pyodide-files
 
-${MAKE} static-files
-
-${PYTHON} admin-tools/generate-info-html.py
-
-${PYTHON} ./admin-tools/inject-chrome.py \
-	--input static/index.html \
-	--output pyodide-files/index.html \
-	--active-nav shell
-
-${PYTHON} ./admin-tools/inject-chrome.py \
-	--input static/about.html \
-	--output pyodide-files/about.html \
-	--active-nav shell
+${MAKE} pyodide-static-files
 
 ls -l ${pyodide_dist_dir}/*.{html,css}
 
