@@ -26,6 +26,7 @@ repos=(
 
 cd $(dirname ${BASH_SOURCE[0]})/..
 root_dir=$(pwd)
+dist_dir=${root_dir}/dist
 pypi_dir="${root_dir}/pypi"
 devel_dir=${root_dir}/git-devel
 
@@ -90,9 +91,10 @@ done
 # Finish up
 cd $root_dir
 jupyter lite build --contents content --output-dir dist
-${MAKE} static-files
 PYTHON=$(which python)
 ${PYTHON} admin-tools/generate-info-html.py
+${MAKE} static-files
+ls -l ${dist_dir}/*.{html,css}
 
 if [[ $old_python !=  ${PYTHON} ]]; then
     echo "Remember to run source .venv/bin/activate"
