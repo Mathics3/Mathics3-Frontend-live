@@ -15,9 +15,10 @@ NAV_about := about
 #: Reinstall all pyodide modules from development sources
 all:
 	bash ./admin-tools/build-dev.sh
-	$(MAKE) static-files
+	$(MAKE) static-files dist/jupyter-lite.json
 
-
+dist/jupyter-lite.json:
+	jupyter lite build --contents content --output-dir dist
 
 #: Ensure static HTML and CSS files are installed
 static-files: $(DIST_HTML) $(DIST_CSS)

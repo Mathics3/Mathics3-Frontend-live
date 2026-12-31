@@ -94,6 +94,16 @@ jupyter lite build --contents content --output-dir dist
 PYTHON=$(which python)
 ${PYTHON} admin-tools/generate-info-html.py
 ${MAKE} static-files
+
+# FIXME
+# The following two commands should not be unnecessary
+${PYTHON} ./admin-tools/inject-chrome.py \
+	--input static-html/index.html \
+	--output dist/index.html \
+	--active-nav shell
+
+jupyter lite build --contents content --output-dir dist
+
 ls -l ${dist_dir}/*.{html,css}
 
 if [[ $old_python !=  ${PYTHON} ]]; then
