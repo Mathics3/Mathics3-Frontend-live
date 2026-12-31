@@ -9,6 +9,7 @@ import datetime as dt
 import html
 import importlib.metadata
 import platform
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -30,6 +31,17 @@ REQUIRED_PACKAGES = (
     "sympy",
     "Pillow",
 )
+
+ACTIVE_NAV_GUARD_SCRIPT = """<script>
+      document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll('.site-nav a[aria-current="page"]').forEach(function (link) {
+          link.removeAttribute("target");
+          link.addEventListener("click", function (event) {
+            event.preventDefault();
+          });
+        });
+      });
+    </script>"""
 
 
 def pkg_version(dist_name: str) -> str:
@@ -109,7 +121,78 @@ def render_kv_list(items: dict[str, Any], *, code_values: bool = False) -> str:
     return "\n".join(rows)
 
 
-def render_html(info: dict[str, Any], title: str) -> str:
+def render_header(
+    partials_dir: Path | None = None,
+    active_nav: str = "info",
+) -> str:
+    """Return the site header HTML, preferring the shared partial if available."""
+    if partials_dir is not None:
+        for candidate in (
+            partials_dir / "header.html",
+        ):
+            if candidate.is_file():
+                header_html = candidate.read_text(encoding="utf-8")
+                if active_nav:
+                    pattern = rf'(<a\b[^>]*\bdata-nav="{re.escape(active_nav)}"[^>]*)(>)'
+                    replacement = r'\1 aria-current="page"\2'
+                    header_html, count = re.subn(pattern, replacement, header_html, count=1)
+                    if count == 0:
+                        header_html = re.sub(
+                            r'(<a\b[^>]*\bhref="\./info\.html"[^>]*)(>)',
+                            replacement,
+                            header_html,
+                            count=1,
+                        )
+                return header_html
+
+    return """<header class="site-header">
+      <a class="brand" href="https://mathics.org" target="_blank" rel="noopener noreferrer" aria-label="Mathics3">
+        <span class="heptatom-box">
+          <svg width="36" height="36" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <radialGradient id="h_grad_info" cx="1729.18" cy="521.34" r="12.19" gradientTransform="matrix(10.49,0,0,10.49,-17867,-4878)" gradientUnits="userSpaceOnUse">
+                <stop offset="0" style="stop-color:#000000;stop-opacity:0.6" />
+                <stop offset="1" style="stop-color:#1e1e1e;stop-opacity:1" />
+              </radialGradient>
+            </defs>
+            <g transform="translate(-155.16,-466.04)">
+              <path style="fill:none; stroke:url(#h_grad_info); stroke-width:10.5;" d="m 282.6,636.1 c -374.6,0 266.1,-308.5 32.6,-15.5 C 81.6,913.5 239.6,220.0 322.9,585.4 406.3,950.7 -37.0,394.8 300.4,557.4 637.9,720.0 -72.6,720.3 264.8,557.8 602.3,395.2 159.2,950.0 242.6,584.7 325.9,219.4 485.1,549.3 251.5,256.3 -233.5,-36.6 405.6,270.7 31.0,270.7 Z M 164.6,557.4 c 14.0,-43.1 73.0,-86.1 118.5,-86.1 45.4,0 104.4,42.9 118.5,86.1 14.0,43.1 -8.5,112.6 -45.2,139.3 -36.7,26.6 -109.7,26.6 -146.4,0 -36.7,-26.6 -59.2,-96.1 -45.2,-139.3 z" />
+            </g>
+          </svg>
+        </span>
+        <svg width="156" height="56" viewBox="0 0 41.346001 14.768923" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="m3_grad_info" x1="11.727519" y1="7.0216355" x2="13.798133" y2="-20.792307" gradientUnits="userSpaceOnUse" gradientTransform="matrix(0.85742597,0,0.10905561,1.1662814,0.35498423,-1.7059788)">
+              <stop style="stop-color:#000000;stop-opacity:1;" offset="0" />
+              <stop style="stop-color:#f4e3d7;stop-opacity:1" offset="1" />
+            </linearGradient>
+          </defs>
+          <g transform="translate(-1.1178945,-1.4609905)">
+            <text xml:space="preserve" style="font-size:10.5833px;font-family:'Times New Roman',serif;stroke-width:0.264583" x="1.1141716" y="8.8093557">
+              <tspan x="1.1141716" y="8.8093557">Mathics3</tspan>
+            </text>
+            <text xml:space="preserve" style="font-size:9.08537px;font-family:'Times New Roman',serif;fill:url(#m3_grad_info);fill-opacity:1;stroke-width:0.227133" x="-3.6577182" y="-12.643151" transform="matrix(1.1676865,0,-0.41230535,-0.85639427,0,0)">
+              <tspan x="-3.6577182" y="-12.643151">Mathics3</tspan>
+            </text>
+          </g>
+        </svg>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <a href="./lab/">JupyterLab</a>
+        <a href="./lab/index.html?path=Mathics3-Live-Gallery.ipynb">Gallery</a>
+        <a href="./about.html" target="_blank" rel="noopener noreferrer" data-nav="about">About</a>
+        <a href="./info.html" target="_blank" rel="noopener noreferrer" data-nav="info" aria-current="page">Build Information</a>
+        <a href="https://github.com/Mathics3" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </header>"""
+
+
+def render_html(
+    info: dict[str, Any],
+    title: str,
+    partials_dir: Path | None = None,
+) -> str:
     title_esc = html.escape(title)
     wheels_section = ""
     if info["staged_wheels"]:
@@ -124,6 +207,8 @@ def render_html(info: dict[str, Any], title: str) -> str:
 {wheel_items}
           </ul>
         </section>"""
+
+    header_html = render_header(partials_dir=partials_dir, active_nav="info")
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -179,48 +264,7 @@ def render_html(info: dict[str, Any], title: str) -> str:
     </style>
   </head>
   <body>
-    <header class="site-header">
-      <a class="brand" href="https://mathics.org" target="_blank" rel="noopener noreferrer" aria-label="Mathics3">
-        <span class="heptatom-box">
-          <svg width="36" height="36" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <defs>
-              <radialGradient id="h_grad_info" cx="1729.18" cy="521.34" r="12.19" gradientTransform="matrix(10.49,0,0,10.49,-17867,-4878)" gradientUnits="userSpaceOnUse">
-                <stop offset="0" style="stop-color:#000000;stop-opacity:0.6" />
-                <stop offset="1" style="stop-color:#1e1e1e;stop-opacity:1" />
-              </radialGradient>
-            </defs>
-            <g transform="translate(-155.16,-466.04)">
-              <path style="fill:none; stroke:url(#h_grad_info); stroke-width:10.5;" d="m 282.6,636.1 c -374.6,0 266.1,-308.5 32.6,-15.5 C 81.6,913.5 239.6,220.0 322.9,585.4 406.3,950.7 -37.0,394.8 300.4,557.4 637.9,720.0 -72.6,720.3 264.8,557.8 602.3,395.2 159.2,950.0 242.6,584.7 325.9,219.4 485.1,549.3 251.5,256.3 -233.5,-36.6 405.6,270.7 31.0,270.7 Z M 164.6,557.4 c 14.0,-43.1 73.0,-86.1 118.5,-86.1 45.4,0 104.4,42.9 118.5,86.1 14.0,43.1 -8.5,112.6 -45.2,139.3 -36.7,26.6 -109.7,26.6 -146.4,0 -36.7,-26.6 -59.2,-96.1 -45.2,-139.3 z" />
-            </g>
-          </svg>
-        </span>
-        <svg width="156" height="56" viewBox="0 0 41.346001 14.768923" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <defs>
-            <linearGradient id="m3_grad_info" x1="11.727519" y1="7.0216355" x2="13.798133" y2="-20.792307" gradientUnits="userSpaceOnUse" gradientTransform="matrix(0.85742597,0,0.10905561,1.1662814,0.35498423,-1.7059788)">
-              <stop style="stop-color:#000000;stop-opacity:1;" offset="0" />
-              <stop style="stop-color:#f4e3d7;stop-opacity:1" offset="1" />
-            </linearGradient>
-          </defs>
-          <g transform="translate(-1.1178945,-1.4609905)">
-            <text xml:space="preserve" style="font-size:10.5833px;font-family:'Times New Roman',serif;stroke-width:0.264583" x="1.1141716" y="8.8093557">
-              <tspan x="1.1141716" y="8.8093557">Mathics3</tspan>
-            </text>
-            <text xml:space="preserve" style="font-size:9.08537px;font-family:'Times New Roman',serif;fill:url(#m3_grad_info);fill-opacity:1;stroke-width:0.227133" x="-3.6577182" y="-12.643151" transform="matrix(1.1676865,0,-0.41230535,-0.85639427,0,0)">
-              <tspan x="-3.6577182" y="-12.643151">Mathics3</tspan>
-            </text>
-          </g>
-        </svg>
-      </a>
-
-      <nav class="site-nav" aria-label="Primary">
-        <a href="./index.html">Shell</a>
-        <a href="./lab/">JupyterLab</a>
-        <a href="./lab/index.html?path=Mathics3-Live-Gallery.ipynb">Gallery</a>
-        <a href="./about.html">About</a>
-        <a href="./info.html" aria-current="page">Build Info</a>
-        <a href="https://github.com/Mathics3" target="_blank" rel="noopener noreferrer">GitHub</a>
-      </nav>
-    </header>
+    {header_html}
     <div class="container">
       <div class="row">
         <main>
@@ -267,6 +311,7 @@ def render_html(info: dict[str, Any], title: str) -> str:
         <p>Copyright &copy; 2026 The Mathics3 Team.</p>
       </footer>
     </div>
+    {ACTIVE_NAV_GUARD_SCRIPT}
   </body>
 </html>
 """
@@ -287,6 +332,12 @@ def main() -> int:
         help="Optional directory containing staged .whl files to list",
     )
     parser.add_argument(
+        "--partials-dir",
+        type=Path,
+        default=None,
+        help="Optional directory containing shared header.html",
+    )
+    parser.add_argument(
         "--title",
         default="Mathics3 Live Build Information",
         help="Page title",
@@ -294,9 +345,18 @@ def main() -> int:
     args = parser.parse_args()
 
     repo_dir = Path(__file__).resolve().parent.parent
+    partials_dir = args.partials_dir
+    if partials_dir is None:
+        default_partials = repo_dir / "static-html" / "partials"
+        if default_partials.is_dir():
+            partials_dir = default_partials
+
     info = collect_info(repo_dir, args.pypi_dir)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(render_html(info, args.title), encoding="utf-8")
+    args.output.write_text(
+        render_html(info, args.title, partials_dir=partials_dir),
+        encoding="utf-8",
+    )
     return 0
 
 

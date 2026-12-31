@@ -1,3 +1,4 @@
+<!-- static/header.html -->
 <header class="site-header">
   <a class="brand" href="https://mathics.org" target="_blank" rel="noopener noreferrer" aria-label="Mathics3">
     <span class="heptatom-box">
@@ -33,10 +34,60 @@
 
   <nav class="site-nav" aria-label="Primary">
     <a href="./index.html" data-nav="shell">Shell</a>
+    <a href="./about.html" target="mathics3-about" rel="noopener noreferrer" data-nav="about">About</a>
     <a href="./lab/">JupyterLab</a>
     <a href="./lab/index.html?path=Mathics3-Live-Gallery.ipynb">Gallery</a>
-    <a href="./about.html" data-nav="about">About</a>
-    <a href="./info.html" data-nav="info">Build Info</a>
+    <a href="./info.html" target="mathics3-info" rel="noopener noreferrer" data-nav="info">Build Information</a>
     <a href="https://github.com/Mathics3/Mathics3-Frontend-live" target="_blank" rel="noopener noreferrer">GitHub</a>
   </nav>
 </header>
+<script>
+  (function () {
+    if (window.__mathics3NavInitialized) return;
+    window.__mathics3NavInitialized = true;
+
+    const managedTabs = new Map();
+
+    function initNavGuard() {
+      const header = document.querySelector(".site-header");
+      if (!header) return;
+
+      header.querySelectorAll('.site-nav a[aria-current="page"]').forEach(function (link) {
+        link.removeAttribute("target");
+      });
+
+      header.addEventListener("click", function (event) {
+        const link = event.target.closest(".site-nav a");
+        if (!link) return;
+
+        if (link.matches('[aria-current="page"]')) {
+          event.preventDefault();
+          return;
+        }
+
+        const navKey = link.dataset.nav;
+        if (navKey !== "about" && navKey !== "info") return;
+
+        event.preventDefault();
+        const winName = "mathics3-" + navKey;
+        const existing = managedTabs.get(winName);
+        if (existing && !existing.closed) {
+          existing.focus();
+          return;
+        }
+
+        const win = window.open(link.href, winName);
+        if (win) {
+          managedTabs.set(winName, win);
+          win.focus();
+        }
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initNavGuard);
+    } else {
+      initNavGuard();
+    }
+  })();
+</script>

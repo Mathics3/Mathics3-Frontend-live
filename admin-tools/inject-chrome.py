@@ -33,12 +33,17 @@ def main() -> int:
     footer = (args.partials_dir / "footer.html").read_text(encoding="utf-8").strip()
 
     content = args.input.read_text(encoding="utf-8")
-    if "<!-- HEADER_PARTIAL -->" not in content or "<!-- FOOTER_PARTIAL -->" not in content:
-        raise ValueError(f"Missing partial markers in {args.input}")
+    if "<!-- HEADER_PARTIAL -->" not in content:
+        raise ValueError(f"Missing header partial markers in {args.input}")
 
-    content = content.replace("<!-- HEADER_PARTIAL -->", header).replace(
-        "<!-- FOOTER_PARTIAL -->", footer
-    )
+    if "<!-- FOOTER_PARTIAL -->" not in content:
+        raise ValueError(f"Missing footer partial markers in {args.input}")
+
+    for partial, template in (
+        ("<!-- HEADER_PARTIAL -->", header),
+        ("<!-- FOOTER_PARTIAL -->", footer)
+        ):
+        content = content.replace(partial, template)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(content, encoding="utf-8")
     return 0

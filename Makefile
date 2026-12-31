@@ -21,10 +21,10 @@ all:
 	$(MAKE) (DIST_HTML) $(DIST_CSS) $(OUT_DIR)/info.html $(OUT_DIR)/jupyter-lite.json
 
 #: Preprocess Python information, and headers and footers to create static files (HTML + css)
-pyodide-static-files: $(DIST_HTML) $(DIST_CSS)
+pyodide-static-files: $(DIST_HTML) $(DIST_CSS) $(OUT_DIR)/info.html
 
 #: Preprocess Python information, and headers and footers to create static HTML
-dist-html: $(DIST_HTML)
+dist-html: $(DIST_HTML) $(OUT_DIR)/info.html
 
 #: Inject shared header/footer partials into static HTML pages
 $(DIST_HTML): $(OUT_DIR)/%.html: static/%.html static/partials/header.html static/partials/footer.html | $(OUT_DIR)
@@ -51,15 +51,19 @@ register-kernel:
 	$(PYTHON) ./install-kernel.py
 
 #: Remove Jupyter Cache files
+clean-static-files:
+	rm -vf $(DIST_HTML) $(DIST_CSS) $(OUT_DIR)/info.html || true
+
+#: Remove Jupyter Cache files
 clean:
 	jupyter lite doit clean
-	rm -rf _output .jupyterlite.doit.db
+	rm -rvf _output .jupyterlite.doit.db
 
 distclean: clean
 	rm -rf dist $(OUT_DIR) git-devel
 
 #: Start a HTTP webserver running Mathics3-live
-runserver serve: all
+runserver serve: pyodide-static-files
 	$(PYTHON) -m http.server $(HTTP_PORT) --directory $(OUT_DIR)
 
 #: Clean Jupyter cache and start an HTTP webserver running Mathics3-live

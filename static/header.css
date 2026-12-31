@@ -6,6 +6,7 @@
   --card-bg: #ffffff;
 }
 
+
 header.site-header {
   background-color: var(--primary-color);
   padding: 0.75rem 1.5rem;
@@ -64,4 +65,8 @@ header.site-header {
   color: #ffffff;
   background: rgba(255, 255, 255, 0.16);
   border-bottom-color: #ffffff;
+}
+.
+site-nav a[aria-current="page"] {
+  cursor: default;
 }
